@@ -1380,6 +1380,28 @@ class TestCandidateCasing:
         assert result["macronized"] == "Vēnit"
         assert result["candidates"] == ["Venit"]
 
+    def test_a_v_printed_for_u_gives_its_case_to_the_u_of_the_candidates(
+        self, functional_macronizer
+    ):
+        """
+        GIVEN the token "Vbi", whose V is a u, with the forms of Ubius and of ubi,
+        WHEN its candidates are generated,
+        THEN they start with a capital like the token, and only the final i is
+        uncertain (2^2).
+        """
+        # Arrange
+        token = functional_macronizer.Token("Vbi")
+        token.accented = ["Ubi_", "u^bi_^"]
+        primary_macronized_form = "Vbi_"
+
+        # Act
+        result = token.get_structured_output(primary_macronized_form)
+
+        # Assert
+        assert result["macronized"] == "Vbī"
+        assert result["candidates"] == ["Ubi"]
+        assert result["uncertainty_mask"] == 4
+
     def test_candidates_for_lowercase_input_remain_lowercase_as_expected(
         self, functional_macronizer
     ):

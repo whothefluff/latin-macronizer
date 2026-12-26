@@ -536,9 +536,8 @@ class Token:
         """
         plain_text = self.text
         # Fallback for safety
-        if (
-            plain_text.lower()
-            != candidate_text.replace("_", "").replace("^", "").lower()
+        if touiorthography(plain_text.lower()) != touiorthography(
+            candidate_text.replace("_", "").replace("^", "").lower()
         ):
             return candidate_text
 
@@ -548,10 +547,12 @@ class Token:
             if char_in_candidate in "_^":
                 result_chars.append(char_in_candidate)
             else:
-                # This is a letter, so we take the corresponding letter
-                # from the original plain_text to preserve its case.
                 if plain_idx < len(plain_text):
-                    result_chars.append(plain_text[plain_idx])
+                    with_the_case_of_the_text = (
+                        str.upper if plain_text[plain_idx].isupper() else str.lower
+                    )
+                    # The candidate's own letter, since a printed V can stand for its U
+                    result_chars.append(with_the_case_of_the_text(char_in_candidate))
                     plain_idx += 1
                 else:
                     # Should not happen if skeletons match, but a safe fallback.
