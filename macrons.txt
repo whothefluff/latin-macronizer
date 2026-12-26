@@ -414836,6 +414836,8 @@ iuverint	v3prsa---	juvo	ju_verint
 iuverint	v3ptia---	juvo	ju_verint
 juverint	v3prsa---	juvo	ju_verint
 juverint	v3ptia---	juvo	ju_verint
+juerint	v3prsa---	juvo	ju^erint
+juerint	v3ptia---	juvo	ju^erint
 iuueris	v2spsp---	juvo	ju^ve_ris
 iuueris	v2srsa---	juvo	ju_veri_s
 iuueris	v2stia---	juvo	ju_veris
