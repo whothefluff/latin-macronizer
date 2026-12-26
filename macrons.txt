@@ -450937,6 +450937,7 @@ manduria	n-s---fn-	Manduria	Mandu_ri^a
 manduria	n-s---fv-	Manduria	Mandu_ri^a
 manduriam	n-s---fa-	Manduria	Mandu_ri^am
 mane	n-s---f--	mane	ma_ne
+mane	d--------	mane	ma_ne
 mani	n-s---fb-	mane	ma_ni_
 manentia	n-s---fb-	manentia	manenti^a_
 manentia	n-s---fn-	manentia	manenti^a
