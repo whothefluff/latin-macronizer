@@ -2,8 +2,9 @@
 ARG TRAINED_IMAGE_TAG=whothefluff/latin-macronizer:latest
 # Inherit from the image tag passed during the build
 FROM ${TRAINED_IMAGE_TAG}
+COPY requirements-api.txt .
 # The base image is running as 'appuser', so we can install to the venv.
-RUN /opt/venv/bin/pip install --no-cache-dir fastapi[standard]
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements-api.txt
 # Get the latest API code from the local directory
 COPY api.py .
 # Expose the port the API runs on
