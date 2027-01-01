@@ -147,6 +147,21 @@ docker commit latin-training-session whothefluff/latin-macronizer:dev-env-v1-tra
 
 This allows you to maintain multiple, distinct, trained versions of the application simultaneously.
 
+## Running the Tests
+
+The tests run on Python 3.12, the image's version, without Morpheus, RFTagger or a trained image.
+Two of the modules that they import, `lemmas.py` and `macronized_endings.py`, come from `extractlexicon.py`,
+which reads the treebank data:
+
+```bash
+pip install -r requirements-dev.txt
+git clone --depth 1 https://github.com/Alatius/treebank_data.git
+python extractlexicon.py
+python -m pytest
+```
+
+Each change of `macrons.txt` needs another run of `extractlexicon.py`.
+
 ## Debugging with VS Code
 
 Debugging the CLI application requires a hybrid approach. We use a volume mount to link your local source code, but first, we must copy all the essential **trained files and generated modules** from your final image into your local project directory.
