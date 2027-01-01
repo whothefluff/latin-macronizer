@@ -52,11 +52,11 @@ COPY --from=builder --chown=appuser:appgroup /build/morpheus/bin /app/morpheus/b
 COPY --from=builder --chown=appuser:appgroup /build/morpheus/stemlib /app/morpheus/stemlib
 COPY --from=builder /usr/local/bin/rft-annotate /usr/local/bin/
 COPY --from=builder /usr/local/bin/rft-train /usr/local/bin/
+COPY requirements.txt .
 # Install Python packages.
 RUN python3 -m venv /opt/venv && \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
-    /opt/venv/bin/pip install --no-cache-dir debugpy \
-        "latin-numerals @ git+https://github.com/whothefluff/latin-numerals@6a4b105ad4eed50c1dc01bda571b259c155c2fc7" && \
+    /opt/venv/bin/pip install --no-cache-dir debugpy -r requirements.txt && \
     # Ensure the venv is also owned by the appuser
     chown -R appuser:appgroup /opt/venv
 # Copy application code
