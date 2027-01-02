@@ -1,3 +1,7 @@
+from collections import defaultdict
+
+import pytest
+
 TAGS_BY_SPELLING_OF_THE_HUNDREDS_BUT_NONGENTI = """
 ducenta         ducenti      ducenta           a-p---na- a-p---nn- a-p---nv-
 ducentae        ducenti      ducentae          a-p---fn- a-p---fv-
@@ -83,3 +87,88 @@ def test_the_hundreds_are_plural_but_for_four_old_neuters():
     entries_of_the_hundreds = [entry for entry in entries if entry[2] in lemmas]
 
     assert sorted(entries_of_the_hundreds) == sorted(expected_entries)
+
+
+@pytest.fixture(scope="module")
+def lengths_by_reading():
+    """The accented forms of each word form, morphtag and lemma."""
+    lengths = defaultdict(set)
+    with open("macrons.txt", encoding="utf-8") as macrons_file:
+        for wordform, morphtag, lemma, accented in map(str.split, macrons_file):
+            lengths[wordform, morphtag, lemma].add(accented)
+    return lengths
+
+
+@pytest.fixture(scope="module")
+def lengths_by_word(lengths_by_reading):
+    """The accented forms of each word form and lemma."""
+    lengths = defaultdict(set)
+    for (wordform, _, lemma), accented_forms in lengths_by_reading.items():
+        lengths[wordform, lemma] |= accented_forms
+    return lengths
+
+
+@pytest.mark.parametrize(
+    "wordform, lemma, lengths",
+    [
+        ("peliadum", "Pelias", {"Pe^li^a^dum", "Pe_li^a^dum"}),
+        ("pegaseo", "Pegaseus", {"Pe_ga^se^o_", "Pe_ga^se_o_"}),
+        ("senonum", "Senones", {"Se^no^num", "Se_no_num"}),
+        ("arabes", "Arabs", {"A^ra^be_s", "A_ra^be_s"}),
+        ("ravennae", "Ravenna", {"Ra^vennae", "Ra_vennae"}),
+        ("maleae", "Malea", {"Ma^le^ae", "Ma^le_ae"}),
+        ("olybrius", "Olybrius", {"O^ly_brius", "O_ly^brius"}),
+        ("haedinus", "haedinus", {"haedi^nus", "haedi_nus"}),
+        ("glomus", "glomus", {"glo^mus", "glo_mus"}),
+        ("euge", "euge", {"euge", "euge_"}),
+        ("fulgeret", "fulgeo", {"fulge_ret", "fulgeret"}),
+        ("potitur", "potior", {"po^ti^tur", "po^ti_tur"}),
+        ("serum", "serum", {"serum", "se_rum"}),
+        ("gradivo", "Gradivus", {"Gra_di_vo_", "Gradi_vo_"}),
+        ("gradiuo", "Gradivus", {"Gra_di_vo_", "Gradi_vo_"}),
+        ("librariae", "libraria", {"li^bra_ri^ae", "li_bra_ri^ae"}),
+    ],
+)
+def test_a_word_with_two_lengths_has_both(lengths_by_word, wordform, lemma, lengths):
+    assert lengths_by_word[wordform, lemma] == lengths
+
+
+@pytest.mark.parametrize(
+    "wordform, lemma, accented",
+    [
+        ("exoritur", "exorior", "exoritur"),
+        ("inmoritur", "inmorior", "inmo^ritur"),
+        ("conmoritur", "conmorior", "conmo^ritur"),
+        ("trojam", "Troja", "Tro_jam"),
+        ("trojanus", "Troianus", "Tro_ja_nus"),
+        ("trojugenae", "Trojugena", "Tro_ju^ge^nae"),
+        ("gradivum", "Gradivus", "Gra_di_vum"),
+        ("iesu", "Iesus", "I^e_su_"),
+        ("eliam", "Elia", "E_li_am"),
+    ],
+)
+def test_a_word_with_one_length_has_no_other(
+    lengths_by_word, wordform, lemma, accented
+):
+    assert lengths_by_word[wordform, lemma] == {accented}
+
+
+@pytest.mark.parametrize(
+    "wordform, morphtag, lemma, lengths",
+    [
+        ("appendere", "v--pna---", "appendo", {"appendere"}),
+        ("appendere", "v2sfip---", "appendo", {"appende_re"}),
+        ("eremi", "n-s---mg-", "eremus", {"e^re^mi_", "e^re_mi_"}),
+        ("eremi", "n-p---mn-", "eremus", {"e^re_mi_"}),
+        ("librariorum", "n-p---mg-", "librarius", {"li^bra_rio_rum", "li_bra_rio_rum"}),
+        ("librari", "n-s---mg-", "librarius", {"li^bra_ri_", "li_bra_ri_"}),
+    ],
+)
+def test_a_reading_has_its_own_lengths(
+    lengths_by_reading, wordform, morphtag, lemma, lengths
+):
+    assert lengths_by_reading[wordform, morphtag, lemma] == lengths
+
+
+def test_colloque_is_no_imperative_of_the_deponent_colloquor(lengths_by_word):
+    assert lengths_by_word["colloque", "colloquor"] == set()
