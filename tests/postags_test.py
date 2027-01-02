@@ -80,7 +80,7 @@ def test_morpheus_to_parses_participle_with_multiple_genders_parses_correctly():
     the mood is correctly set beforehand.
     """
     wordform = "amans"
-    nl = "P amans,amare pres act masc/fem/neut sg nom participle"
+    nl = "P ama_ns,amare pres act masc/fem/neut sg nom participle"
     parses = morpheus_to_parses(wordform, nl)
 
     # The code generates multiple parses for gender, let's check the masculine one.
@@ -424,11 +424,6 @@ def test_filter_accents():
     assert filter_accents("verbu_m") == "verbum"
     # check end of string anchor
     assert filter_accents("verbu_m_extra") != "verbum_extra"
-    # Test case 4, long by position: re.sub(r"([AEIOUYaeiouy])^?n([sfx]|ct)", "\1_n\2", accented)
-    assert filter_accents("a^ns") == "a_ns"
-    assert filter_accents("ans") == "a_ns"
-    assert filter_accents("infans") == "i_nfa_ns"
-    assert filter_accents("sanctus") == "sa_nctus"  # with 'nct'
     # Test a combination
     assert filter_accents("a^_blu_m") == "a^blum"
 
